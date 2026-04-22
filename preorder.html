@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Atmotrix Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Times New Roman;
+      background-color: #edf0f1;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: rgb(138, 160, 255);
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms { 
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #df4de4;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover { 
+      background-color: #c93ac9;
+    }
+
+    .error { 
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+  <h2>Atmotrix Pre-Order</h2>
+
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    <label>Name:</label>
+    <input type="text" id="name"><br>
+    <span id="nameError"></span><br>
+
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="Portable Edition (PHP 1000)">Portable Edition (PHP 1000.00)</option>
+      <option value="Establishment Edition (PHP 1500)">Establishment Edition (PHP 1500.00)</option>
+    </select>
+    <span id="varError"></span><br>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+    <span id="quanError"></span><br>
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+    <span id="methodError"></span><br>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+    <span id="addressError"></span><br>
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <span id="termError"></span><br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<script>
+  function setCookie(key, value, maxAgeSeconds) {
+    let cookieStr = key + "=" + value + ";";
+    if (maxAgeSeconds > -1) {
+      cookieStr += "max-age=" + maxAgeSeconds + ";";
+    }
+    cookieStr += "path=/";
+    document.cookie = cookieStr;
+  }
+
+  function getCookie(key) {
+    let cookies = document.cookie.split("; ");
+    for (let c of cookies) {
+      let parts = c.split("=");
+      if (parts[0] === key) {
+        return parts[1];
+      }
+    }
+    return "";
+  }
+
+  function deleteCookie(key) {
+    document.cookie = key + "=;max-age=0;path=/";
+  }
+
+  function validateForm(name, variant, quantity, pickup, address, terms) {
+    let isValid = true;
+    document.getElementById("nameError").innerHTML = "";
+    document.getElementById("varError").innerHTML = "";
+    document.getElementById("quanError").innerHTML = "";
+    document.getElementById("methodError").innerHTML = "";
+    document.getElementById("addressError").innerHTML = "";
+    document.getElementById("termError").innerHTML = "";
+
+    if (name == "") {
+      document.getElementById("nameError").innerHTML = "Enter your name.";
+      isValid = false;
+    }
+    if (variant == "") {
+      document.getElementById("varError").innerHTML = "Choose a variant.";
+      isValid = false;
+    }
+    if (quantity == "" || quantity <= 0) {
+      document.getElementById("quanError").innerHTML = "Quantity must be greater than 0.";
+      isValid = false;
+    }
+    if (pickup == "") {
+      document.getElementById("methodError").innerHTML = "Choose a pickup method.";
+      isValid = false;
+    }
+    if (pickup == "Delivery" && address == "") {
+      document.getElementById("addressError").innerHTML = "Input delivery address.";
+      isValid = false;
+    }
+    if (pickup == "Meetup" && address !== "") {
+      document.getElementById("addressError").innerHTML = "No need for address if meetup.";
+      isValid = false;
+    }
+    if (!terms) {
+      document.getElementById("termError").innerHTML = "Please accept the terms.";
+      isValid = false;
+    }
+    return isValid;
+  }
+
+  function handleOrder() {
+    let name = document.getElementById("name").value.trim();
+    let variant = document.getElementById("variant").value;
+    let quantity = document.getElementById("quantity").value;
+    let pickup = document.getElementById("pickup").value;
+    let address = document.getElementById("address").value.trim();
+    let terms = document.getElementById("terms").checked;
+
+    if (!validateForm(name, variant, quantity, pickup, address, terms)) {
+      return false;
+    }
+
+    setCookie("customerName", name, 3600);
+    localStorage.setItem("product", variant);
+    localStorage.setItem("quantity", quantity);
+    localStorage.setItem("pickup", pickup);
+    localStorage.setItem("address", address);
+
+    window.location.href = "summary.html";
+    return false;
+  }
+
+  function loadPreviousOrder() {
+    let name = getCookie("customerName");
+    let product = localStorage.getItem("product");
+    let quantity = localStorage.getItem("quantity");
+    let pickup = localStorage.getItem("pickup");
+    let address = localStorage.getItem("address");
+
+    if (!name && !product) {
+      document.getElementById("errorMsg").innerHTML = "No previous order data";
+      return;
+    }
+    if (name) document.getElementById("name").value = name;
+    if (product) document.getElementById("variant").value = product;
+    if (quantity) document.getElementById("quantity").value = quantity;
+    if (pickup) document.getElementById("pickup").value = pickup;
+    if (address) document.getElementById("address").value = address;
+  }
+</script>
+</body>
+</html>

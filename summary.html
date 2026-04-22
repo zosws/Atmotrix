@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Summary</title>
+  <style>
+    body {
+        font-family: Arial;
+        background-color: #edf0f1;
+    }
+
+    .container {
+        width: 500px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 50px;
+    }
+    
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>Order Summary</h2>
+  <div id="summary"></div>
+</div>
+
+<script>
+  function getCookie(key) {
+    let cookies = document.cookie.split("; ");
+    for (let c of cookies) {
+      let parts = c.split("=");
+      if (parts[0] === key) {
+        return parts[1];
+      }
+    }
+    return "";
+  }
+
+  let name = getCookie("customerName");
+  let product = localStorage.getItem("product");
+  let quantity = parseInt(localStorage.getItem("quantity"));
+  let pickup = localStorage.getItem("pickup");
+  let address = localStorage.getItem("address");
+  let priceMatch = product.match(/\(PHP\s*(\d+)/);
+  let price = priceMatch ? parseInt(priceMatch[1]) : 0;
+  let total = price * quantity;
+
+  let summaryHTML = `
+    <p><strong>Name:</strong> ${name}</p>
+    <p><strong>Product:</strong> ${product}</p>
+    <p><strong>Quantity:</strong> ${quantity}</p>
+    <p><strong>Total Amount:</strong> PHP ${total}</p>
+    <p><strong>Pickup Method:</strong> ${pickup}</p>
+    ${pickup === "Delivery" ? `<p><strong>Address:</strong> ${address}</p>` : ""}
+    <h3>Thank you for your order!</h3>
+  `;
+  document.getElementById("summary").innerHTML = summaryHTML;
+</script>
+</body>
+</html>
